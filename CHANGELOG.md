@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.1.2] - 2026-12-01
+
+### Fixed
+
+- The link type dropdown no longer gets cut off inside dialogs and array items. It now renders above the page and always opens downward, shrinking to fit and scrolling when there isn't room below
+
+### Changed
+
+- Built and tested against Sanity 6.25 and @sanity/ui 4.4
+
 ## [2.1.0] - 2026-09-22
 
 ### Added

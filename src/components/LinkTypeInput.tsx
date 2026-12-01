@@ -76,11 +76,12 @@ export function LinkTypeInput({
         />
       }
       id="link-type"
-      // Portal the menu so it escapes ancestors with `overflow: hidden` (dialogs, array items)
+      // Portal the menu so it escapes ancestors with `overflow: hidden` (dialogs, array items).
+      // Always open downward; near the viewport bottom it shrinks and scrolls instead of flipping.
       popover={{
         portal: true,
         placement: 'bottom-start',
-        fallbackPlacements: ['top-start', 'bottom-end', 'top-end'],
+        fallbackPlacements: ['bottom-end'],
         constrainSize: true,
       }}
       menu={
