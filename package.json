@@ -45,25 +45,25 @@
     "watch": "pkg-utils watch --strict"
   },
   "dependencies": {
-    "@sanity/icons": "^5.2.2",
-    "@sanity/ui": "^4.2.1",
+    "@sanity/icons": "^5.4.0",
+    "@sanity/ui": "^4.4.14",
     "@sanity/util": "^6.9.2",
-    "lucide-react": "^1.44.0",
+    "lucide-react": "^1.85.0",
     "react-icons": "^5.7.0",
     "speakingurl": "^14.0.1"
   },
   "devDependencies": {
     "@sanity/browserslist-config": "^1.0.5",
-    "@sanity/pkg-utils": "^13.0.0",
+    "@sanity/pkg-utils": "^13.0.20",
     "@sanity/plugin-kit": "^10.0.9",
-    "@types/react": "^19.3.0",
+    "@types/react": "^19.3.3",
     "oxfmt": "^0.67.0",
     "oxlint": "^1.82.0",
     "oxlint-tsgolint": "^7.0.2001",
-    "react": "^19.3.0",
-    "react-dom": "^19.3.0",
-    "sanity": "^6.13.1",
-    "styled-components": "^6.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sanity": "^6.25.0",
+    "styled-components": "^6.7.0",
     "typescript": "^6.0.3"
   },
   "peerDependencies": {

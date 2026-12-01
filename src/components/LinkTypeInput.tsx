@@ -76,6 +76,13 @@ export function LinkTypeInput({
         />
       }
       id="link-type"
+      // Portal the menu so it escapes ancestors with `overflow: hidden` (dialogs, array items)
+      popover={{
+        portal: true,
+        placement: 'bottom-start',
+        fallbackPlacements: ['top-start', 'bottom-end', 'top-end'],
+        constrainSize: true,
+      }}
       menu={
         <Menu>
           {linkTypes.map((type) => (
