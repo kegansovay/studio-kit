@@ -1,20 +1,9 @@
+import {ErrorOutlineIcon} from '@sanity/icons/ErrorOutline'
+import {WarningOutlineIcon} from '@sanity/icons/WarningOutline'
 import {Box, Flex, Stack, Text} from '@sanity/ui'
 import type {ReactElement} from 'react'
-import {
-  type FieldMember,
-  FormFieldValidationStatus,
-  ObjectInputMember,
-  type ObjectInputProps,
-  type ObjectMember,
-} from 'sanity'
+import type {FieldMember, ObjectInputProps, ObjectMember} from 'sanity'
 import {styled} from 'styled-components'
-
-const ValidationErrorWrapper = styled(Box)`
-  contain: size;
-  margin-bottom: 6px;
-  margin-left: auto;
-  margin-right: 12px;
-`
 
 const FullWidthStack = styled(Stack)`
   width: 100%;
@@ -41,25 +30,12 @@ function withoutTitle(member: FieldMember): FieldMember {
  * and validation errors below them. `text` (on `link` only) and the other fields render as usual.
  */
 export function LinkInput(props: ObjectInputProps): ReactElement {
-  const {
-    members,
-    renderAnnotation,
-    renderBlock,
-    renderField,
-    renderInlineBlock,
-    renderInput,
-    renderItem,
-    renderPreview,
-  } = props
-  const renderProps = {
-    renderAnnotation,
-    renderBlock,
-    renderField,
-    renderInlineBlock,
-    renderInput,
-    renderItem,
-    renderPreview,
-  }
+  const {members} = props
+
+  // Sanity 7 made the member components internal. Render subsets of members through the public
+  // `renderDefault` instead, so presence, validation and focus keep working as usual.
+  const renderMembers = (subset: ObjectMember[]) =>
+    props.renderDefault({...props, groups: [], members: subset})
 
   const fieldMembers = members.filter(isFieldMember)
   const textMember = fieldMembers.find((member) => member.name === 'text')
@@ -74,25 +50,19 @@ export function LinkInput(props: ObjectInputProps): ReactElement {
 
   return (
     <Stack gap={4}>
-      {textMember && <ObjectInputMember member={textMember} {...renderProps} />}
+      {textMember && renderMembers([textMember])}
 
       <Stack gap={3}>
         <Text as="label" weight="medium" size={1}>
           Link
         </Text>
 
-        {validation.length > 0 && (
-          <ValidationErrorWrapper>
-            <FormFieldValidationStatus fontSize={1} placement="top-start" validation={validation} />
-          </ValidationErrorWrapper>
-        )}
-
         <Flex gap={2} align="center">
-          {typeMember && <ObjectInputMember member={withoutTitle(typeMember)} {...renderProps} />}
+          {typeMember && <Box>{renderMembers([withoutTitle(typeMember)])}</Box>}
 
           {destinationMember && (
             <FullWidthStack gap={2}>
-              <ObjectInputMember member={withoutTitle(destinationMember)} {...renderProps} />
+              {renderMembers([withoutTitle(destinationMember)])}
             </FullWidthStack>
           )}
         </Flex>
@@ -102,11 +72,20 @@ export function LinkInput(props: ObjectInputProps): ReactElement {
             {description}
           </Text>
         )}
+
+        {validation.map((item) => (
+          <Flex key={`${item.level}-${item.message}`} gap={2} align="center">
+            <Text size={1}>
+              {item.level === 'error' ? <ErrorOutlineIcon /> : <WarningOutlineIcon />}
+            </Text>
+            <Text size={1} muted>
+              {item.message}
+            </Text>
+          </Flex>
+        ))}
       </Stack>
 
-      {otherMembers.map((member) => (
-        <ObjectInputMember key={member.key} member={member} {...renderProps} />
-      ))}
+      {otherMembers.length > 0 && renderMembers(otherMembers)}
     </Stack>
   )
 }

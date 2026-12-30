@@ -1,7 +1,7 @@
 import {RiCheckLine, RiNavigationLine, RiStarFill} from 'react-icons/ri'
-import {defineArrayMember, defineField, defineType, isKeyedObject} from 'sanity'
+import {defineArrayMember, defineField, defineType} from 'sanity'
 
-import {DefaultToggleItem} from '../../components/DefaultToggleInput'
+import {DefaultToggleArrayInput, DefaultToggleItem} from '../../components/DefaultToggleInput'
 import {FormFieldEnum} from '../../enums'
 import {formCommon} from '../common'
 
@@ -35,6 +35,7 @@ export default (selectPresetOptions: Array<{title: string; value: string}>) =>
         description:
           'List of options for dropdown. NOTE: only one value can be set as default/initial value',
         type: 'array',
+        components: {input: DefaultToggleArrayInput},
         of: [
           defineArrayMember({
             type: 'object',
@@ -93,10 +94,12 @@ export default (selectPresetOptions: Array<{title: string; value: string}>) =>
             const featuredItems = (items ?? []).filter((item) => item.optionDefault)
 
             if (featuredItems.length > 1) {
-              return featuredItems.filter(isKeyedObject).map((item) => ({
-                message: 'Only one option can be set as default',
-                path: [{_key: item._key}],
-              }))
+              return featuredItems
+                .filter((item) => typeof item._key === 'string')
+                .map((item) => ({
+                  message: 'Only one option can be set as default',
+                  path: [{_key: item._key}],
+                }))
             }
 
             // Verify that options values are unique

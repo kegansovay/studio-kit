@@ -1,8 +1,7 @@
 import {Box, Flex, Switch, Text} from '@sanity/ui'
 import {Tooltip} from '@sanity/ui/tooltip'
-import React, {useCallback, useMemo} from 'react'
-import {type ObjectItemProps, PatchEvent, set, useFormValue} from 'sanity'
-import {useDocumentPane} from 'sanity/structure'
+import React, {createContext, useCallback, useContext, useMemo} from 'react'
+import {type ArrayOfObjectsInputProps, type ObjectItemProps, PatchEvent, set} from 'sanity'
 
 export interface SelectOption {
   _key: string
@@ -16,41 +15,52 @@ function isSelectOption(value: unknown): value is SelectOption {
   )
 }
 
-export function DefaultToggleItem(props: ObjectItemProps<SelectOption>): React.ReactElement {
-  const {value, path} = props
+interface DefaultToggleContextValue {
+  items: SelectOption[]
+  onChange: ArrayOfObjectsInputProps['onChange']
+}
 
-  // Item props don't have `onChange`, but we can get it from useDocumentPane()
-  // This hook is currently marked internal - be aware that this can break in
-  // future Studio updates
-  const {onChange} = useDocumentPane()
+// Item components get no `onChange`, so the array input shares its own with the items below it.
+// Patches sent through it are relative to the array.
+const DefaultToggleContext = createContext<DefaultToggleContextValue | null>(null)
 
-  // Get the parent array to check if any other items are set as default
-  const parentPath = useMemo(() => path.slice(0, -1), [path])
-  const parentValue = useFormValue(parentPath)
-  const allItems = useMemo(
-    () => (Array.isArray(parentValue) ? parentValue.filter(isSelectOption) : []),
-    [parentValue],
+export function DefaultToggleArrayInput(props: ArrayOfObjectsInputProps): React.ReactElement {
+  const {value, onChange} = props
+  const contextValue = useMemo<DefaultToggleContextValue>(
+    () => ({
+      items: Array.isArray(value) ? value.filter(isSelectOption) : [],
+      onChange,
+    }),
+    [value, onChange],
   )
 
-  const handleClick = useCallback(() => {
-    const nextValue = !value?.optionDefault
-    const clickedFeaturedPath = [...path, 'optionDefault']
-    const otherFeaturedPaths = allItems
-      .filter((item) => item._key !== value?._key && item.optionDefault)
-      .map((item) => parentPath.concat([{_key: item._key}, 'optionDefault']))
+  return (
+    <DefaultToggleContext.Provider value={contextValue}>
+      {props.renderDefault(props)}
+    </DefaultToggleContext.Provider>
+  )
+}
 
-    // Because onChange came from useDocumentPane
-    // we need to wrap it in a PatchEvent
-    // and supply the path to the field
-    onChange(
+export function DefaultToggleItem(props: ObjectItemProps<SelectOption>): React.ReactElement {
+  const {value} = props
+  const context = useContext(DefaultToggleContext)
+
+  const handleClick = useCallback(() => {
+    if (!context || !value?._key) return
+    const nextValue = !value.optionDefault
+    const otherDefaultKeys = context.items
+      .filter((item) => item._key !== value._key && item.optionDefault)
+      .map((item) => item._key)
+
+    context.onChange(
       PatchEvent.from([
-        // Update this field
-        set(nextValue, clickedFeaturedPath),
-        // Maybe update other fields
-        ...otherFeaturedPaths.map((otherPath) => set(false, otherPath)),
+        // Update this item
+        set(nextValue, [{_key: value._key}, 'optionDefault']),
+        // Only one item can be the default, so unset the others
+        ...otherDefaultKeys.map((key) => set(false, [{_key: key}, 'optionDefault'])),
       ]),
     )
-  }, [value?.optionDefault, value?._key, path, allItems, onChange, parentPath])
+  }, [context, value])
 
   return (
     <Flex gap={3} paddingRight={2} align="center">
@@ -67,7 +77,7 @@ export function DefaultToggleItem(props: ObjectItemProps<SelectOption>): React.R
         placement="top"
         portal
       >
-        <Switch checked={value?.optionDefault} onClick={handleClick} />
+        <Switch checked={value?.optionDefault} disabled={!context} onClick={handleClick} />
       </Tooltip>
     </Flex>
   )
