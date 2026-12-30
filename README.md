@@ -8,7 +8,8 @@ A collection of opinionated plugins, fields, & components for building in Sanity
 
 | studio-kit | Sanity Studio  | Notes                                             |
 | ---------- | -------------- | ------------------------------------------------- |
-| 2.x        | 6.9.2 or later | ESM only, React 19.2+, Node 22.12+                |
+| 2.2+       | 6.9.2+ and 7.x | ESM only, React 19.2+, Node 22.12+                |
+| 2.0 – 2.1  | 6.9.2 or later | ESM only, React 19.2+, Node 22.12+                |
 | 1.x        | v4 and v5      | `npm install @madebythread/thread-kit@1` (legacy) |
 
 ## Installation
@@ -180,9 +181,44 @@ defineType({
 })
 ```
 
+### Colour input
+
+A colour field with a preset list, optional search and a colour picker. Adapted from [sanity-plugin-simpler-color-input](https://github.com/cositehq/sanity-plugin-simpler-color-input) (MIT), which won't get Sanity 7 support. It uses the same type names and stores the same `{label, value}` shape, so it's a drop-in replacement: swap the import and the plugin call, and existing documents keep working.
+
+```ts
+import {colorInput} from '@kegansovay/studio-kit'
+
+export default defineConfig({
+  plugins: [
+    colorInput({
+      defaultColorFormat: 'hexa', // hex | hexa | rgb | rgba | hsl | hsla, default hex
+      defaultColorList: [
+        {label: 'Black', value: '#000000'},
+        {label: 'White', value: '#FFFFFF'},
+        {label: 'Custom...', value: 'custom'}, // `custom` opens the picker
+      ],
+      enableSearch: true, // default false
+      showColorValue: true, // default true
+    }),
+  ],
+})
+```
+
+Use it as a field, overriding the presets or format per field if needed:
+
+```ts
+defineField({
+  name: 'backgroundColor',
+  type: 'simplerColor',
+  options: {colorList: [{label: 'Brand', value: '#0050FF'}], colorFormat: 'hex'},
+})
+```
+
+In Portable Text, add `textColor` and `highlightColor` as annotations to colour or highlight text. The field stores `{label, value}`; query the colour with `backgroundColor.value`. Required fields hide the **Clear** button.
+
 ## License
 
-[MIT](LICENSE) © Kegan Sovay
+[MIT](LICENSE) © Kegan Sovay. The colour input is adapted from sanity-plugin-simpler-color-input, © 2026 Cosite LLC, MIT; see [LICENSE](LICENSE).
 
 ## Develop & test
 

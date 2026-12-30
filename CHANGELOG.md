@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.2.0] - Unreleased
+
+### Added
+
+- `colorInput()` plugin: a colour field with a preset list, search and a picker. Adapted from `sanity-plugin-simpler-color-input`, which won't get Sanity 7 support. It registers the same `simplerColor`, `textColor` and `highlightColor` types and stores the same `{label, value}` shape, so swapping `simplerColorInput(...)` for `colorInput(...)` needs no data migration. The picker now loads only when an editor opens it
+
+### Changed
+
+- Supports Sanity 7. The peer range is now `^6.9.2 || ^7.0.0`; built and tested against Sanity 7.1
+- The form builder's "default option" switch no longer uses Sanity's internal `useDocumentPane` hook. The options array shares its own `onChange` with its items, so the switch also works outside the Structure tool
+- The link field lays out its members through Sanity's public `renderDefault` instead of `ObjectInputMember`, which Sanity 7 made internal. The destination's validation messages now show below the inputs, next to its description
+
 ## [2.1.2] - 2026-12-01
 
 ### Fixed

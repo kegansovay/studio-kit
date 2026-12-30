@@ -21,6 +21,16 @@ import {emojiIcon} from './utils'
 /** @public */ export type {SlugFolder} from './utils'
 /** @public */ export type {SlugParams, SlugFieldOverrides} from './types'
 
+/* ------------------------------ Colour input ------------------------------ */
+/** @public */ export {colorInput} from './schemas/objects/color'
+/** @public */ export type {ColorInputPluginOptions} from './schemas/objects/color'
+/** @public */ export {ColorInput} from './components/ColorInput'
+/** @public */ export type {
+  ColorFormat,
+  ColorInputOptions,
+  ColorValue,
+} from './components/ColorInput'
+
 /* ------------------------ Form Builder Plugin below ----------------------- */
 
 /** @public */
